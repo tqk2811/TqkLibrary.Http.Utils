@@ -35,6 +35,13 @@
 - Vì sao: mất tiền/đơn treo, caller không có session để gọi `CancelWaitSmsAsync`. Sửa: bọc try/catch huỷ đơn khi timeout/cancel/lỗi, kiểm `check.Data?.`.
 - Ngày ghi: 2026-11-30
 
+### [Cao] `ProxyNo1ComUserApi.BuyKey`/`EditKey` luôn ném `RuntimeBinderException`
+
+- Vấn đề: `dynamic data = new { }; data.token = ...` gán property vào kiểu ẩn danh rỗng (chỉ đọc, không có member) nên ném ngay ở dòng gán đầu tiên; hai hàm không bao giờ gửi được request. Thêm nữa `EditKey` đảo điều kiện: chỉ gán `authen` khi `userName` VÀ `passWord` đều rỗng.
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/ProxyNo1ComApi.cs:94`, `src/TqkLibrary.Http.Api.Proxy/Services/ProxyNo1ComApi.cs:133`, `src/TqkLibrary.Http.Api.Proxy/Services/ProxyNo1ComApi.cs:137`
+- Vì sao: API mua/sửa key hỏng hoàn toàn. Sửa: dùng `Dictionary<string, object>`/`JObject`, đổi điều kiện thành `!IsNullOrWhiteSpace(userName) && !IsNullOrWhiteSpace(passWord)`.
+- Ngày ghi: 2026-11-30
+
 ### [Vừa] API key gửi qua HTTP không mã hoá
 
 - Vấn đề: nhiều client dùng endpoint `http://` trong khi gửi API key/token: `MultibotInApi`, `AllAccApi`, `AhaSimComApi`, `CodeTextNowApi`, `KfarmTextNowApi`, `OtpSimApi`, `SimThueApi`, `AzProxyApi`, `TinsoftProxyApi`.
@@ -112,6 +119,83 @@
 - Vì sao: rò kết nối, có thể cạn connection tới drive.google.com. Sửa: dispose response trước `continue`.
 - Ngày ghi: 2026-11-30
 
+### [Vừa] `ZingproxyComApiWrapper` nhánh chỉ có SOCKS5 đọc `PortHttp.Value`
+
+- Vấn đề: nhánh dự phòng cuối (`PortSocks5` có giá trị, `PortHttp` null) lại dùng `PortHttp.Value` và `ProxyType.Http` (copy-paste), nên ném `InvalidOperationException` (Nullable không có giá trị) đúng trong trường hợp nhánh này tồn tại để xử lý.
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/ZingproxyComApiWrapper.cs:105`
+- Vì sao: proxy chỉ có SOCKS5 khi `ProxyType = Http` làm `GetProxyAsync` ném. Sửa: `PortSocks5.Value` và `ProxyType.Socks5`.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `AzProxyResponse.IsSuccess`/`NextTime` dùng `Contains` ngược chiều
+
+- Vấn đề: `"success".Contains(Status)` kiểm Status là chuỗi con của hằng: `Status == ""`/`"s"` bị coi là thành công, `Status == null` ném `ArgumentNullException` (JSON lỗi thiếu `status`). Cùng lỗi với `"error".Contains(Status)`.
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/AzProxyApi.cs:100`, `src/TqkLibrary.Http.Api.Proxy/Services/AzProxyApi.cs:110`
+- Vì sao: cùng mẫu lỗi `TwoCaptchaResponse.CheckState`. Sửa: `string.Equals(Status, "success", StringComparison.OrdinalIgnoreCase)`.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `AzProxyApiWrapper.GetNewProxyAsync` gọi `getNewProxy` hai lần liên tiếp
+
+- Vấn đề: lần gọi hai chỉ để đọc thời gian chờ từ thông báo lỗi; nếu lần hai cũng thành công (gói cho đổi IP ngay) thì IP nhận ở lần một đã bị thay, wrapper trả proxy không còn dùng được. `proxy.IsSuccess` truy cập trước `proxy?.Message` (null-check sai thứ tự).
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/AzProxyApiWrapper.cs:62`
+- Vì sao: trả proxy chết, tốn lượt đổi IP. Sửa: dùng `getCurrentProxy` hoặc lấy proxy từ lần gọi hai khi nó thành công.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] Wrapper proxy NRE khi nhà cung cấp trả lỗi không có `data`
+
+- Vấn đề: `TinProxyApiWrapper` đọc `res.Data.NextRequest` trước khi kiểm `Code`; `TmProxyApiWrapper` dùng `result?.data.next_request` (`?.` không che `data` null); `ProxyNo1ComApiWrapper` đọc `res_status.Data.Proxy.Ip` vô điều kiện và gán `Proxy` cả khi đổi IP thất bại. Response lỗi thường có `data: null` nên ném NRE thay vì trả `IsSuccess = false` để `ProxyWrapperManaged` chờ lượt sau.
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/TinProxyApiWrapper.cs:55`, `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/TmProxyApiWrapper.cs:55`, `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/ProxyNo1ComApiWrapper.cs:63`
+- Vì sao: `GetProxyAsync` ném ra ngoài thay vì retry. Sửa: kiểm `Data` null, trả `IsSuccess = false` với `NextTime` mặc định.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `ObcProxyApiWrapper.GetNewProxyAsync` bỏ qua kết quả `Reset` và trạng thái đang reset
+
+- Vấn đề: `ObcStatus` trả về từ `Reset` không được kiểm; ngay sau đó `ProxyList` lấy proxy và báo thành công dù cổng còn `Resetting == true` (modem đang quay số lại).
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/ObcProxyApiWrapper.cs:59`
+- Vì sao: người dùng nhận proxy chưa có mạng. Sửa: kiểm `Status`, poll `Status`/`Resetting` tới khi xong hoặc trả `IsSuccess = false`.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `TinsoftUserApi.ExtendKey` gọi nhầm `orderKeys.php`
+
+- Vấn đề: `ExtendKey` dùng cùng endpoint `/orderKeys.php` với `OrderKeys` (copy-paste), chỉ khác tham số `proxy_key`. Gọi gia hạn có thể thành đặt mua key mới (trừ tiền) hoặc lỗi.
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/TinsoftUserApi.cs:77`
+- Vì sao: rủi ro mất tiền. Đối chiếu tài liệu Tinsoft rồi sửa đường dẫn (vd `extendKey.php`).
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `TinsoftProxyApiWrapper`/`TmProxyApiWrapper` không truyền `cancellationToken`
+
+- Vấn đề: `ChangeProxy(Location)` và `GetNewProxy(Location)` bỏ token nhận từ `GetNewProxyAsync`; huỷ `ProxyWrapperManaged.GetProxyAsync` phải chờ request xong trong khi đang giữ `_asyncLock`.
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/TinsoftProxyApiWrapper.cs:53`, `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/TmProxyApiWrapper.cs:51`
+- Vì sao: huỷ chậm và chặn mọi caller khác. Sửa: truyền `cancellationToken`.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `DropboxApiNonLogin.DownloadFileAsync` gói nhầm response và rò response tải file
+
+- Vấn đề: stream trả về được bọc bằng `httpResponseMessage` (response của `fetch_user_content_link`, nằm trong `using` nên bị dispose khi hàm trả về) thay vì `res` (response tải file thật); `res` không bao giờ dispose, giữ kết nối tới khi GC.
+- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.Dropbox/DropboxApiNonLogin.cs:228`, `src/TqkLibrary.Http.Api.CloudStorage.Dropbox/DropboxApiNonLogin.cs:230`
+- Vì sao: rò kết nối mỗi lần tải. Sửa: `new HttpResponseStreamWrapper(res, stream)`.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `OneDriveApiNonLogin.DownloadFileAsync` đệm cả file vào RAM
+
+- Vấn đề: request tải file dùng `HttpCompletionOption.ResponseContentRead` nên toàn bộ nội dung được đọc vào bộ nhớ trước khi trả stream (trái ý đồ `HttpResponseStreamWrapper`); file lớn gây `OutOfMemoryException` hoặc vượt `MaxResponseContentBufferSize`. Response lỗi không dispose khi `EnsureSuccessStatusCode` ném.
+- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.OneDrive/OneDriveApiNonLogin.cs:205`
+- Vì sao: Sửa: `ResponseHeadersRead`, dispose response khi lỗi.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `OneDriveApiNonLogin.Dispose` không dispose `HttpClient`
+
+- Vấn đề: `Dispose(bool)` rỗng nên `HttpClient` (và handler tạo trong constructor mặc định với `disposeHandler: true`) không bao giờ được giải phóng.
+- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.OneDrive/OneDriveApiNonLogin.cs:82`
+- Vì sao: rò socket/handler mỗi instance. Sửa: `if (isDisposing) _httpClient.Dispose();`, bỏ finalizer.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `DriveFileListOption(FileList)` làm mất query/resourcekey khi sang trang
+
+- Vấn đề: constructor phân trang chỉ chép `NextLink`/`NextPageToken`; `Query`, `FolderId`, `Resourcekey`, `MaxResults`... mất. Khi `NextLink` rỗng mà có `NextPageToken` thì `ListPublicFolderAsync` ném vì `Query` null; khi có `NextLink` thì header `x-goog-drive-resource-keys` không gửi nên trang 2 của folder cần resourcekey bị từ chối.
+- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.GoogleDrive/DriveFileListOption.cs:12`
+- Vì sao: phân trang folder lớn hỏng. Sửa: nhận thêm option trước đó và chép các trường còn lại.
+- Ngày ghi: 2026-11-30
+
 ### [Thấp] `BaseApiKeyApi(string apiKey, HttpClient)` không validate `apiKey`
 
 - Vấn đề: constructor nhận `HttpMessageHandler` ném khi `apiKey` rỗng, còn bản nhận `HttpClient` thì nhận luôn null/rỗng.
@@ -138,4 +222,46 @@
 - Vấn đề: `MultibotInApi.WaitTaskCompletedAsync` gọi `GetTaskResultAsync(data)` không truyền token; vòng `while(true)` của Multibot/RockCaptcha không có giới hạn thời gian.
 - Vị trí: `src/TqkLibrary.Http.Api.Captcha/Services/MultibotInApi.cs:46`, `src/TqkLibrary.Http.Api.Captcha/Services/RockCaptchaComApi.cs:109`
 - Vì sao: huỷ chậm, không có timeout mặc định. Sửa: truyền token, thêm tham số timeout.
+- Ngày ghi: 2026-11-30
+
+### [Thấp] `ProxyInfo.Equals` so `Address` không phân biệt hoa thường nhưng `GetHashCode` thì có
+
+- Vấn đề: `Equals` dùng `OrdinalIgnoreCase` còn `hashCode.Add(Address)` băm phân biệt hoa thường; hai object bằng nhau có hash khác nhau, phá hợp đồng khi dùng trong `Dictionary`/`HashSet`.
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/ProxyInfo.cs:26`, `src/TqkLibrary.Http.Api.Proxy/Wrapper/ProxyInfo.cs:37`
+- Vì sao: Sửa: `hashCode.Add(Address, StringComparer.OrdinalIgnoreCase)`.
+- Ngày ghi: 2026-11-30
+
+### [Thấp] `TinsoftUserApi` format ngày theo culture hiện tại
+
+- Vấn đề: `$"{dateTime:dd-MM-yyyy HH:mm:ss}"` dùng culture hiện tại; culture lịch khác (`th-TH`) cho năm sai.
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/TinsoftUserApi.cs:64`, `src/TqkLibrary.Http.Api.Proxy/Services/TinsoftUserApi.cs:79`
+- Vì sao: Sửa: `dateTime.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)`.
+- Ngày ghi: 2026-11-30
+
+### [Thấp] `Proxyv4NetApi` ghép URL ra hai dấu `/`
+
+- Vấn đề: `EndPoint` mặc định `https://api.proxyv4.net/` cộng chuỗi `"/api/..."` thành `https://api.proxyv4.net//api/...`; phụ thuộc server chấp nhận `//`.
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/Proxyv4NetApi.cs:22`, `src/TqkLibrary.Http.Api.Proxy/Services/Proxyv4NetApi.cs:39`
+- Vì sao: Sửa: `new UrlBuilder(EndPoint, "api", "user-info")`.
+- Ngày ghi: 2026-11-30
+
+### [Thấp] `OneDriveApiNonLogin.ListChildItemsV2` đặt tên tham số `%24top` đã mã hoá sẵn
+
+- Vấn đề: key `"%24top"`/`"%24expand"` đưa vào `NameValueCollection` của `ParseQueryString`; khi xuất chuỗi, `%` bị mã hoá thành `%25` nên server nhận tên `%24top` chứ không phải `$top` và bỏ qua (cần xác nhận cách `UrlBuilder.WithParams` encode).
+- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.OneDrive/OneDriveApiNonLogin.cs:313`
+- Vì sao: Sửa: dùng key `"$top"`, `"$expand"`.
+- Ngày ghi: 2026-11-30
+
+### [Thấp] `OneDriveApiNonLogin.DecodeShortLinkAsync` ném khi redirect đầu là URL tương đối
+
+- Vấn đề: lần redirect thứ hai có xử lý `Location` tương đối nhưng lần đầu gọi thẳng `Location.Query`, ném `InvalidOperationException` với Uri tương đối. `JsonDocument.Parse` ở các hàm list/metadata không dispose.
+- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.OneDrive/OneDriveApiNonLogin.cs:104`
+- Vì sao: Sửa: `new Uri(uri, location)` trước khi đọc query; `using var doc = JsonDocument.Parse(text)`.
+- Ngày ghi: 2026-11-30
+
+### [Thấp] Client CloudStorage có finalizer gọi `HttpClient.Dispose`; `DropboxApiNonLogin.GetT()` NRE
+
+- Vấn đề: `DropboxApiNonLogin`, `GoogleDriveApiNonLogin` có finalizer dispose object managed (`HttpClient`), kể cả `HttpClient` truyền từ ngoài qua constructor `protected`. `DropboxApiNonLogin(HttpClient)` để `cookieHandler` null nên `GetT()` ném NRE.
+- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.Dropbox/DropboxApiNonLogin.cs:71`, `src/TqkLibrary.Http.Api.CloudStorage.Dropbox/DropboxApiNonLogin.cs:114`, `src/TqkLibrary.Http.Api.CloudStorage.GoogleDrive/GoogleDriveApiNonLogin.cs:61`
+- Vì sao: Sửa: bỏ finalizer, thêm cờ `_ownsHttpClient`; kiểm `cookieHandler` null.
 - Ngày ghi: 2026-11-30
