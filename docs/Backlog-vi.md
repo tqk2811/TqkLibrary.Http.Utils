@@ -14,6 +14,27 @@
 - Vì sao: treo trong cấu hình bình thường; điều kiện thời gian còn lại đúng ra áp cho proxy hiện tại (nhánh re-use), còn lấy proxy mới thì không cần, hoặc coi `ExpiredTime == null` là đạt.
 - Ngày ghi: 2026-11-30
 
+### [Cao] `TTSResponse.Download` gửi lại cùng một `HttpRequestMessage` trong vòng lặp
+
+- Vấn đề: `httpRequestMessage` tạo một lần ngoài `while`, mỗi vòng gọi `SendAsync` lại với chính nó; lần poll thứ hai (khi file TTS chưa sẵn sàng) ném `InvalidOperationException` "request message was already sent".
+- Vị trí: `src/TqkLibrary.Http.Api.Other/Others/FptAi/DataClass/TTSResponse.cs:24`
+- Vì sao: crash trong luồng thường (FPT trả 404 vài giây đầu). Sửa: tạo `HttpRequestMessage` mới trong mỗi vòng; nhân tiện link `timeout` CTS với `cancellationToken`.
+- Ngày ghi: 2026-11-30
+
+### [Cao] `TwoCaptchaResponse.CheckState` dùng `Contains` ngược chiều
+
+- Vấn đề: `"CAPCHA_NOT_READY".Contains(Request)` kiểm Request có là chuỗi con của hằng: `Request` rỗng/"CAPCHA"/"NOT" bị coi là NotReady (poll mãi), `Request == null` ném `ArgumentNullException`.
+- Vị trí: `src/TqkLibrary.Http.Api.Captcha/Services/TwoCaptchaApi.cs:240`
+- Vì sao: `WaitResponseJsonCompleted` (`TwoCaptchaApi.cs:61`) là `while(true)` không giới hạn, `GetResponseJson(id)` lại không nhận `cancellationToken`; gặp lỗi kiểu trên là treo. Sửa: `string.Equals(Request, "CAPCHA_NOT_READY", Ordinal)` và truyền token.
+- Ngày ghi: 2026-11-30
+
+### [Cao] `TwoNdLineIoWrapper.RentPhoneAsync` bỏ đơn đã mua khi hết giờ chờ số
+
+- Vấn đề: sau `PurchaseOTP`, nếu quá `WaitPhoneTimeout` thì ném `TimeoutException` mà không huỷ đơn; `cancellationToken` huỷ giữa chừng cũng vậy. Thêm nữa `check.Data.StatusOrder` truy cập trước khi kiểm `check.Data` null (NRE, đơn cũng mất).
+- Vị trí: `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/TwoNdLineIoWrapper.cs:73`, `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/TwoNdLineIoWrapper.cs:82`
+- Vì sao: mất tiền/đơn treo, caller không có session để gọi `CancelWaitSmsAsync`. Sửa: bọc try/catch huỷ đơn khi timeout/cancel/lỗi, kiểm `check.Data?.`.
+- Ngày ghi: 2026-11-30
+
 ### [Vừa] API key gửi qua HTTP không mã hoá
 
 - Vấn đề: nhiều client dùng endpoint `http://` trong khi gửi API key/token: `MultibotInApi`, `AllAccApi`, `AhaSimComApi`, `CodeTextNowApi`, `KfarmTextNowApi`, `OtpSimApi`, `SimThueApi`, `AzProxyApi`, `TinsoftProxyApi`.
@@ -63,6 +84,34 @@
 - Vì sao: tài khoản Graph dùng lâu sẽ chết. Thêm `RefreshToken` vào response, cập nhật và báo ra (event/callback) để người gọi lưu; bỏ finalizer.
 - Ngày ghi: 2026-11-30
 
+### [Vừa] Wrapper SMS (ViOtp, AhaSim) luôn trả 1 SMS rỗng và `IsTimeout` luôn false
+
+- Vấn đề: `GetSmsAsync` luôn `Add` một item kể cả khi `Data` null (chưa có SMS), nên `Count == 1` với `Code == null`; `IsTimeout` cứng `false` nên caller không biết phiên đã hết hạn và poll mãi. `ViOtpComWrapperSession.GetSmsAsync` còn bỏ qua `cancellationToken`, `CancelWaitSmsAsync` không làm gì (không trả số).
+- Vị trí: `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/ViOtpComWrapper.cs:104`, `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/ViOtpComWrapper.cs:99`, `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/AhaSimComWrapper.cs:103`
+- Vì sao: hợp đồng `IPhoneWrapperSmsResult` khác các wrapper khác (FiveSim trả list rỗng). Sửa: chỉ add khi có OTP, map trạng thái hết hạn sang `IsTimeout`, truyền token, gọi API huỷ nếu có.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] Wrapper Phone có finalizer `Dispose` API được inject từ ngoài
+
+- Vấn đề: `ViOtpComWrapper`, `FiveSimNetWrapper`, `AhaSimComWrapper`, `TwoNdLineIoWrapper` có `~Finalizer` gọi `api.Dispose()` cả khi API do caller truyền vào (constructor nhận instance), nên wrapper bị GC là API dùng chung bị dispose; finalizer chạm object managed khác cũng sai pattern.
+- Vị trí: `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/ViOtpComWrapper.cs:55`, `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/FiveSimNetWrapper.cs:51`
+- Vì sao: `ObjectDisposedException` ngẫu nhiên. Sửa: bỏ finalizer, cờ `ownsApi` chỉ dispose khi wrapper tự tạo.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `FiveSimNetWrapperSession.GetSmsAsync` NRE khi `Sms` null
+
+- Vấn đề: `res.Sms.Select(...)` không kiểm null; 5sim có thể trả `sms: null` khi chưa có tin.
+- Vị trí: `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/FiveSimNetWrapper.cs:94`
+- Vì sao: poll SMS ném NRE. Sửa: `res.Sms ?? Enumerable.Empty<>()`.
+- Ngày ghi: 2026-11-30
+
+### [Vừa] `GoogleDriveApiNonLogin.DownloadFileAsync` không dispose `HttpResponseMessage` khi lặp
+
+- Vấn đề: response `ResponseHeadersRead` ở các vòng trang HTML (xác nhận virus scan) không được dispose trước khi gửi lại, giữ kết nối trong pool.
+- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.GoogleDrive/GoogleDriveApiNonLogin.cs:172`
+- Vì sao: rò kết nối, có thể cạn connection tới drive.google.com. Sửa: dispose response trước `continue`.
+- Ngày ghi: 2026-11-30
+
 ### [Thấp] `BaseApiKeyApi(string apiKey, HttpClient)` không validate `apiKey`
 
 - Vấn đề: constructor nhận `HttpMessageHandler` ném khi `apiKey` rỗng, còn bản nhận `HttpClient` thì nhận luôn null/rỗng.
@@ -82,4 +131,11 @@
 - Vấn đề: `fromDate?.ToString("yyyy-MM-dd")` không truyền `CultureInfo.InvariantCulture`; culture có lịch khác (vd `th-TH` Phật lịch) cho năm sai.
 - Vị trí: `src/TqkLibrary.Http.Api.Phone/ViOtpComApi.cs:147`
 - Vì sao: thêm `CultureInfo.InvariantCulture`.
+- Ngày ghi: 2026-11-30
+
+### [Thấp] Vòng poll captcha không truyền `cancellationToken` vào request
+
+- Vấn đề: `MultibotInApi.WaitTaskCompletedAsync` gọi `GetTaskResultAsync(data)` không truyền token; vòng `while(true)` của Multibot/RockCaptcha không có giới hạn thời gian.
+- Vị trí: `src/TqkLibrary.Http.Api.Captcha/Services/MultibotInApi.cs:46`, `src/TqkLibrary.Http.Api.Captcha/Services/RockCaptchaComApi.cs:109`
+- Vì sao: huỷ chậm, không có timeout mặc định. Sửa: truyền token, thêm tham số timeout.
 - Ngày ghi: 2026-11-30
