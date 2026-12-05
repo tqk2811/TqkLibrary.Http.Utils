@@ -77,13 +77,6 @@
 - Vì sao: `ObjectDisposedException` ngẫu nhiên. Sửa: bỏ finalizer, cờ `ownsApi` chỉ dispose khi wrapper tự tạo.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `GoogleDriveApiNonLogin.DownloadFileAsync` không dispose `HttpResponseMessage` khi lặp
-
-- Vấn đề: response `ResponseHeadersRead` ở các vòng trang HTML (xác nhận virus scan) không được dispose trước khi gửi lại, giữ kết nối trong pool.
-- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.GoogleDrive/GoogleDriveApiNonLogin.cs:172`
-- Vì sao: rò kết nối, có thể cạn connection tới drive.google.com. Sửa: dispose response trước `continue`.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] Wrapper proxy NRE khi nhà cung cấp trả lỗi không có `data`
 
 - Vấn đề: `TinProxyApiWrapper` đọc `res.Data.NextRequest` trước khi kiểm `Code`; `TmProxyApiWrapper` dùng `result?.data.next_request` (`?.` không che `data` null); `ProxyNo1ComApiWrapper` đọc `res_status.Data.Proxy.Ip` vô điều kiện và gán `Proxy` cả khi đổi IP thất bại. Response lỗi thường có `data: null` nên ném NRE thay vì trả `IsSuccess = false` để `ProxyWrapperManaged` chờ lượt sau.

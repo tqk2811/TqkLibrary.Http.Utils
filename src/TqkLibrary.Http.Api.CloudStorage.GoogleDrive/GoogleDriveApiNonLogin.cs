@@ -171,7 +171,10 @@ namespace TqkLibrary.Http.Api.CloudStorage.GoogleDrive
                 //httpRequestMessage.Headers.Referrer = new Uri("https://drive.google.com/");
                 //httpRequestMessage.Headers.Add("Origin", "https://drive.google.com/");
                 HttpResponseMessage httpResponseMessage = await _httpClient.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-                httpResponseMessage.EnsureSuccessStatusCode();
+                if (!httpResponseMessage.IsSuccessStatusCode)
+                {
+                    using (httpResponseMessage) httpResponseMessage.EnsureSuccessStatusCode();
+                }
                 if (httpResponseMessage.Content.Headers.ContentType?.MediaType?.Contains("text/html") == true)
                 {
                     try
