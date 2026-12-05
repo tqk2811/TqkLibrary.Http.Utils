@@ -133,13 +133,6 @@
 - Vì sao: huỷ chậm, không có timeout mặc định. Sửa: truyền token, thêm tham số timeout.
 - Ngày ghi: 2026-11-30
 
-### [Thấp] `ProxyInfo.Equals` so `Address` không phân biệt hoa thường nhưng `GetHashCode` thì có
-
-- Vấn đề: `Equals` dùng `OrdinalIgnoreCase` còn `hashCode.Add(Address)` băm phân biệt hoa thường; hai object bằng nhau có hash khác nhau, phá hợp đồng khi dùng trong `Dictionary`/`HashSet`.
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/ProxyInfo.cs:26`, `src/TqkLibrary.Http.Api.Proxy/Wrapper/ProxyInfo.cs:37`
-- Vì sao: Sửa: `hashCode.Add(Address, StringComparer.OrdinalIgnoreCase)`.
-- Ngày ghi: 2026-11-30
-
 ### [Thấp] `Proxyv4NetApi` ghép URL ra hai dấu `/`
 
 - Vấn đề: `EndPoint` mặc định `https://api.proxyv4.net/` cộng chuỗi `"/api/..."` thành `https://api.proxyv4.net//api/...`; phụ thuộc server chấp nhận `//`.

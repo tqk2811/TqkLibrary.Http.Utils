@@ -34,7 +34,7 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper
         public override int GetHashCode()
         {
             HashCode hashCode = new();
-            hashCode.Add(Address);
+            hashCode.Add(Address, StringComparer.OrdinalIgnoreCase);
             hashCode.Add(Port);
             hashCode.Add(ProxyType);
             return hashCode.ToHashCode();
