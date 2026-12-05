@@ -198,8 +198,16 @@ namespace TqkLibrary.Http.CloudStorage.OneDrive
                 httpRequestMessage.Headers.Add("Origin", "https://onedrive.live.com");
                 httpRequestMessage.Headers.Referrer = new Uri("https://onedrive.live.com");
 
-                HttpResponseMessage httpResponseMessage = await _httpClient.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseContentRead, cancellationToken);
-                return new HttpResponseStreamWrapper(httpResponseMessage, await httpResponseMessage.EnsureSuccessStatusCode().Content.ReadAsStreamAsync());
+                HttpResponseMessage httpResponseMessage = await _httpClient.SendAsync(httpRequestMessage, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                try
+                {
+                    return new HttpResponseStreamWrapper(httpResponseMessage, await httpResponseMessage.EnsureSuccessStatusCode().Content.ReadAsStreamAsync());
+                }
+                catch
+                {
+                    httpResponseMessage.Dispose();
+                    throw;
+                }
             }
             else throw new InvalidOperationException($"invalid downloadUrl");
         }

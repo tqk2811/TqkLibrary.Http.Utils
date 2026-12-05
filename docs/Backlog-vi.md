@@ -105,13 +105,6 @@
 - Vì sao: huỷ chậm và chặn mọi caller khác. Sửa: truyền `cancellationToken`.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `OneDriveApiNonLogin.DownloadFileAsync` đệm cả file vào RAM
-
-- Vấn đề: request tải file dùng `HttpCompletionOption.ResponseContentRead` nên toàn bộ nội dung được đọc vào bộ nhớ trước khi trả stream (trái ý đồ `HttpResponseStreamWrapper`); file lớn gây `OutOfMemoryException` hoặc vượt `MaxResponseContentBufferSize`. Response lỗi không dispose khi `EnsureSuccessStatusCode` ném.
-- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.OneDrive/OneDriveApiNonLogin.cs:205`
-- Vì sao: Sửa: `ResponseHeadersRead`, dispose response khi lỗi.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `DriveFileListOption(FileList)` làm mất query/resourcekey khi sang trang
 
 - Vấn đề: constructor phân trang chỉ chép `NextLink`/`NextPageToken`; `Query`, `FolderId`, `Resourcekey`, `MaxResults`... mất. Khi `NextLink` rỗng mà có `NextPageToken` thì `ListPublicFolderAsync` ném vì `Query` null; khi có `NextLink` thì header `x-goog-drive-resource-keys` không gửi nên trang 2 của folder cần resourcekey bị từ chối.
