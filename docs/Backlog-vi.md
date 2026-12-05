@@ -98,11 +98,11 @@
 - Vì sao: các client phụ thuộc định dạng JSON bên thứ ba, test parse bằng mẫu response cố định giúp phát hiện hồi quy khi refactor.
 - Ngày ghi: 2026-11-30
 
-### [Thấp] Vòng poll captcha không truyền `cancellationToken` vào request
+### [Thấp] Vòng poll captcha không có giới hạn thời gian
 
-- Vấn đề: `MultibotInApi.WaitTaskCompletedAsync` gọi `GetTaskResultAsync(data)` không truyền token; vòng `while(true)` của Multibot/RockCaptcha không có giới hạn thời gian.
+- Vấn đề: (phần token Multibot đã sửa 2026-12-06) vòng `while(true)` của Multibot/RockCaptcha không có giới hạn thời gian.
 - Vị trí: `src/TqkLibrary.Http.Api.Captcha/Services/MultibotInApi.cs:46`, `src/TqkLibrary.Http.Api.Captcha/Services/RockCaptchaComApi.cs:109`
-- Vì sao: huỷ chậm, không có timeout mặc định. Sửa: truyền token, thêm tham số timeout.
+- Vì sao: không có timeout mặc định. Sửa: thêm tham số timeout (API công khai mới).
 - Ngày ghi: 2026-11-30
 
 ### [Thấp] `OneDriveApiNonLogin.ListChildItemsV2` đặt tên tham số `%24top` đã mã hoá sẵn
