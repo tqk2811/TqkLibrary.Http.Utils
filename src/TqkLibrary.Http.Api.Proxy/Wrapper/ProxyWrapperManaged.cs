@@ -108,8 +108,7 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper
                     //check is item can reset
                     var pair = _dicts.OrderBy(x => Guid.NewGuid()).FirstOrDefault(x =>
                         currTime > x.Value.NextReset &&
-                        (x.Key.IsAllowGetNewOnUsing || x.Value.UsingCount == 0) &&
-                        (AllowTimeLeft == TimeSpan.Zero || currTime + AllowTimeLeft < x.Value.ExpiredTime));
+                        (x.Key.IsAllowGetNewOnUsing || x.Value.UsingCount == 0));
                     if (pair.Key != null)
                     {
                         _logger?.LogInformation("ProxyManaged.GetNewProxyAsync");
@@ -132,7 +131,9 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper
                     else
                     {
                         //check is item allow using more times
-                        pair = _dicts.FirstOrDefault(x => MaxUseCountPerApi > x.Value.UsedCount && x.Value.CurrentProxy is not null);
+                        pair = _dicts.FirstOrDefault(x => MaxUseCountPerApi > x.Value.UsedCount && x.Value.CurrentProxy is not null &&
+                            //AllowTimeLeft applies to the current proxy only; null ExpiredTime = provider did not report lifetime
+                            (AllowTimeLeft == TimeSpan.Zero || x.Value.ExpiredTime is null || currTime + AllowTimeLeft < x.Value.ExpiredTime));
                         if (pair.Key != null)
                         {
                             string log = $"ProxyManaged key {pair.Key} re-use {pair.Value.CurrentProxy}";

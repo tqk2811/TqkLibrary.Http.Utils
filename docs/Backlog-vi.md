@@ -1,12 +1,5 @@
 # Backlog TqkLibrary.Http.Utils
 
-### [Cao] `ProxyWrapperManaged.GetProxyAsync` lặp vô hạn khi đặt `AllowTimeLeft` khác 0
-
-- Vấn đề: điều kiện chọn api để lấy proxy mới có `currTime + AllowTimeLeft < x.Value.ExpiredTime`; `ExpiredTime` là `null` cho tới khi lấy được proxy đầu tiên (và vẫn `null` nếu nhà cung cấp không trả hạn), so sánh với `null` luôn `false`, nên không api nào được chọn; nhánh re-use cũng không có `CurrentProxy` ⇒ vòng `while(true)` chờ `Delay` mãi tới khi huỷ.
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/ProxyWrapperManaged.cs:112`
-- Vì sao: treo trong cấu hình bình thường; điều kiện thời gian còn lại đúng ra áp cho proxy hiện tại (nhánh re-use), còn lấy proxy mới thì không cần, hoặc coi `ExpiredTime == null` là đạt.
-- Ngày ghi: 2026-11-30
-
 ### [Cao] `TTSResponse.Download` gửi lại cùng một `HttpRequestMessage` trong vòng lặp
 
 - Vấn đề: `httpRequestMessage` tạo một lần ngoài `while`, mỗi vòng gọi `SendAsync` lại với chính nó; lần poll thứ hai (khi file TTS chưa sẵn sàng) ném `InvalidOperationException` "request message was already sent".
