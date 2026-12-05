@@ -1,12 +1,5 @@
 # Backlog TqkLibrary.Http.Utils
 
-### [Cao] `HttpChunkedHelper.ReadAsStreamAsync(isChunked: true)` trả về stream rỗng/sai dữ liệu
-
-- Vấn đề: `StreamWriter` ghi vào `MemoryStream` không bao giờ được `Flush`, và `Position` không đặt lại về 0, nên stream trả về thường rỗng. Kích thước chunk tính bằng byte nhưng được đọc bằng `StreamReader` theo ký tự (sai với UTF-8 nhiều byte và dữ liệu nhị phân); `chunkSize` lớn hơn `buffers` làm `ReadBlock` ném; giá trị trả về của `ReadBlock` bị bỏ qua. Toàn bộ đọc là IO đồng bộ chạy trong `ContinueWith` (`streamTask.Result`).
-- Vị trí: `src/TqkLibrary.Http.Api.Other/Others/HttpChunkedHelper.cs:18`, `src/TqkLibrary.Http.Api.Other/Others/HttpChunkedHelper.cs:23`, `src/TqkLibrary.Http.Api.Other/Others/HttpChunkedHelper.cs:32`
-- Vì sao: dữ liệu sai âm thầm. `HttpClient` đã tự giải chunked ở tầng transport nên hàm này có lẽ nên bỏ; nếu giữ thì viết lại async theo byte.
-- Ngày ghi: 2026-11-30
-
 ### [Cao] `ProxyWrapperManaged.GetProxyAsync` lặp vô hạn khi đặt `AllowTimeLeft` khác 0
 
 - Vấn đề: điều kiện chọn api để lấy proxy mới có `currTime + AllowTimeLeft < x.Value.ExpiredTime`; `ExpiredTime` là `null` cho tới khi lấy được proxy đầu tiên (và vẫn `null` nếu nhà cung cấp không trả hạn), so sánh với `null` luôn `false`, nên không api nào được chọn; nhánh re-use cũng không có `CurrentProxy` ⇒ vòng `while(true)` chờ `Delay` mãi tới khi huỷ.
