@@ -61,7 +61,7 @@ namespace TqkLibrary.Http.Api.Proxy.Services
             .WithUrlGet(new UrlBuilder(TinsoftProxyApi.EndPoint + "/orderKeys.php")
                 .WithParam("key", ApiKey)
                 .WithParam("quantity", quantity)
-                .WithParam("days", $"{dateTime:dd-MM-yyyy HH:mm:ss}")
+                .WithParam("days", dateTime.ToString("dd-MM-yyyy HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture))
                 .WithParam("vip", (int)tinsoftVip))
             .ExecuteAsync<TinsoftProxyOrderResult>(cancellationToken);
 
@@ -76,7 +76,7 @@ namespace TqkLibrary.Http.Api.Proxy.Services
             => Build()
             .WithUrlGet(new UrlBuilder(TinsoftProxyApi.EndPoint + "/orderKeys.php")
                 .WithParam("key", ApiKey)
-                .WithParam("days", $"{dateTime:dd-MM-yyyy HH:mm:ss}")
+                .WithParam("days", dateTime.ToString("dd-MM-yyyy HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture))
                 .WithParam("proxy_key", proxyKey))
             .ExecuteAsync<TinsoftProxyBaseResult>(cancellationToken);
     }

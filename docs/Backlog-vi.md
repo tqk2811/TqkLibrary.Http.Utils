@@ -126,13 +126,6 @@
 - Vì sao: các client phụ thuộc định dạng JSON bên thứ ba, test parse bằng mẫu response cố định giúp phát hiện hồi quy khi refactor.
 - Ngày ghi: 2026-11-30
 
-### [Thấp] `ViOtpComApi` format ngày theo culture hiện tại
-
-- Vấn đề: `fromDate?.ToString("yyyy-MM-dd")` không truyền `CultureInfo.InvariantCulture`; culture có lịch khác (vd `th-TH` Phật lịch) cho năm sai.
-- Vị trí: `src/TqkLibrary.Http.Api.Phone/ViOtpComApi.cs:147`
-- Vì sao: thêm `CultureInfo.InvariantCulture`.
-- Ngày ghi: 2026-11-30
-
 ### [Thấp] Vòng poll captcha không truyền `cancellationToken` vào request
 
 - Vấn đề: `MultibotInApi.WaitTaskCompletedAsync` gọi `GetTaskResultAsync(data)` không truyền token; vòng `while(true)` của Multibot/RockCaptcha không có giới hạn thời gian.
@@ -145,13 +138,6 @@
 - Vấn đề: `Equals` dùng `OrdinalIgnoreCase` còn `hashCode.Add(Address)` băm phân biệt hoa thường; hai object bằng nhau có hash khác nhau, phá hợp đồng khi dùng trong `Dictionary`/`HashSet`.
 - Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/ProxyInfo.cs:26`, `src/TqkLibrary.Http.Api.Proxy/Wrapper/ProxyInfo.cs:37`
 - Vì sao: Sửa: `hashCode.Add(Address, StringComparer.OrdinalIgnoreCase)`.
-- Ngày ghi: 2026-11-30
-
-### [Thấp] `TinsoftUserApi` format ngày theo culture hiện tại
-
-- Vấn đề: `$"{dateTime:dd-MM-yyyy HH:mm:ss}"` dùng culture hiện tại; culture lịch khác (`th-TH`) cho năm sai.
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/TinsoftUserApi.cs:64`, `src/TqkLibrary.Http.Api.Proxy/Services/TinsoftUserApi.cs:79`
-- Vì sao: Sửa: `dateTime.ToString("dd-MM-yyyy HH:mm:ss", CultureInfo.InvariantCulture)`.
 - Ngày ghi: 2026-11-30
 
 ### [Thấp] `Proxyv4NetApi` ghép URL ra hai dấu `/`

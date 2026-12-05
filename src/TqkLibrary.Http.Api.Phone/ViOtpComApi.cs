@@ -144,8 +144,8 @@ namespace TqkLibrary.Http.Api.Phone
                 .WithParamIfNotNull("service", service?.Id)
                 .WithParamIfNotNull("status", status)
                 .WithParamIfNotNull("limit", limit)
-                .WithParamIfNotNull("fromDate", fromDate?.ToString("yyyy-MM-dd"))
-                .WithParamIfNotNull("toDate",  toDate?.ToString("yyyy-MM-dd")))
+                .WithParamIfNotNull("fromDate", fromDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))
+                .WithParamIfNotNull("toDate",  toDate?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)))
             .ExecuteAsync<ViOtpComResponse<ViOtpComSessionGet>>(cancellationToken);
     }
 
