@@ -226,8 +226,16 @@ namespace TqkLibrary.Http.Api.CloudStorage.Dropbox
 
                 using HttpRequestMessage req = new HttpRequestMessage(HttpMethod.Get, content);
                 HttpResponseMessage res = await httpClient.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-                Stream stream = await res.EnsureSuccessStatusCode().Content.ReadAsStreamAsync();
-                return new HttpResponseStreamWrapper(httpResponseMessage, stream);
+                try
+                {
+                    Stream stream = await res.EnsureSuccessStatusCode().Content.ReadAsStreamAsync();
+                    return new HttpResponseStreamWrapper(res, stream);
+                }
+                catch
+                {
+                    res.Dispose();
+                    throw;
+                }
             }
             else
             {

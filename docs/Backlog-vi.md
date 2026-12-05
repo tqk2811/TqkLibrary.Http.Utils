@@ -112,13 +112,6 @@
 - Vì sao: huỷ chậm và chặn mọi caller khác. Sửa: truyền `cancellationToken`.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `DropboxApiNonLogin.DownloadFileAsync` gói nhầm response và rò response tải file
-
-- Vấn đề: stream trả về được bọc bằng `httpResponseMessage` (response của `fetch_user_content_link`, nằm trong `using` nên bị dispose khi hàm trả về) thay vì `res` (response tải file thật); `res` không bao giờ dispose, giữ kết nối tới khi GC.
-- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.Dropbox/DropboxApiNonLogin.cs:228`, `src/TqkLibrary.Http.Api.CloudStorage.Dropbox/DropboxApiNonLogin.cs:230`
-- Vì sao: rò kết nối mỗi lần tải. Sửa: `new HttpResponseStreamWrapper(res, stream)`.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `OneDriveApiNonLogin.DownloadFileAsync` đệm cả file vào RAM
 
 - Vấn đề: request tải file dùng `HttpCompletionOption.ResponseContentRead` nên toàn bộ nội dung được đọc vào bộ nhớ trước khi trả stream (trái ý đồ `HttpResponseStreamWrapper`); file lớn gây `OutOfMemoryException` hoặc vượt `MaxResponseContentBufferSize`. Response lỗi không dispose khi `EnsureSuccessStatusCode` ném.
