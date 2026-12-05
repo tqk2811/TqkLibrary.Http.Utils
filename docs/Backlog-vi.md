@@ -42,13 +42,6 @@
 - Vì sao: `UsingCount` âm làm điều kiện `UsingCount == 0` sai, proxy bị đổi khi vẫn có người dùng. Sửa: wrapper chụp proxy lúc tạo, cờ disposed chống trừ hai lần, đếm theo thế hệ proxy thay vì reset về 0, nhánh re-use kiểm hạn.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `IMapMail.FromAddress` trả tên hiển thị và ném khi `From` rỗng
-
-- Vấn đề: `mimeMessage.From?.First()?.Name` lấy `Name` (tên hiển thị, thường rỗng) thay vì địa chỉ email, và `First()` ném `InvalidOperationException` khi danh sách `From` rỗng (`From` không bao giờ null). `ReceivedTime` lấy `Date.DateTime` bỏ mất offset múi giờ.
-- Vị trí: `src/TqkLibrary.Http.Api.Mail/Wrapper/Implements/ImapWrapper.cs:180`, `src/TqkLibrary.Http.Api.Mail/Wrapper/Implements/ImapWrapper.cs:184`
-- Vì sao: lọc thư theo người gửi sai/crash. Dùng `From.Mailboxes.FirstOrDefault()?.Address` và `Date.UtcDateTime` (hoặc `LocalDateTime`).
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `HttpclientAuthenticationProvider` không giữ refresh token mới do Microsoft xoay vòng
 
 - Vấn đề: `AuthenticationResponse` không có trường `refresh_token`, `_RefreshTokenAsync` luôn gửi refresh token ban đầu; token mới Microsoft trả về bị bỏ, nên khi token gốc hết hạn/bị thu hồi thì không lấy được access token nữa. Ngoài ra không `ConfigureAwait(false)` và finalizer gọi `HttpClient.Dispose` (đối tượng managed) trên finalizer thread.

@@ -177,11 +177,11 @@ namespace TqkLibrary.Http.Api.Mail.Wrapper.Implements
                 this.mimeMessage = mimeMessage ?? throw new ArgumentNullException(nameof(mimeMessage));
             }
 
-            public string? FromAddress => mimeMessage.From?.First()?.Name;
+            public string? FromAddress => mimeMessage.From?.Mailboxes.FirstOrDefault()?.Address;
             public string? Subject => mimeMessage.Subject;
             public string? RawBody => mimeMessage.HtmlBody;
             public string? Code => string.Empty;
-            public DateTime? ReceivedTime => mimeMessage?.Date.DateTime;
+            public DateTime? ReceivedTime => mimeMessage?.Date.LocalDateTime;
         }
     }
 }
