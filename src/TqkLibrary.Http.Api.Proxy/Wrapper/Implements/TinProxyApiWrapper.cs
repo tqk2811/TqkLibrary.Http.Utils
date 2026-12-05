@@ -51,14 +51,14 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper.Implements
 
             ProxyApiResponseWrapper result = new ProxyApiResponseWrapper()
             {
-                IsSuccess = res.Code == 1,
-                NextTime = DateTime.Now.AddSeconds(res.Data.NextRequest),
-                ExpiredTime = DateTime.Now.AddSeconds(res.Data.Timeout),
+                IsSuccess = res.Code == 1 && res.Data is not null,
+                NextTime = DateTime.Now.AddSeconds(res.Data?.NextRequest ?? 5),
+                ExpiredTime = DateTime.Now.AddSeconds(res.Data?.Timeout ?? 0),
                 Message = res.Message,
             };
             if (result.IsSuccess)
             {
-                result.Proxy = ProxyInfo.ParseHttpProxy(res.Data.HttpIpv4);
+                result.Proxy = ProxyInfo.ParseHttpProxy(res.Data!.HttpIpv4);
                 result.IsSuccess = result.Proxy is not null;
             }
             return result;

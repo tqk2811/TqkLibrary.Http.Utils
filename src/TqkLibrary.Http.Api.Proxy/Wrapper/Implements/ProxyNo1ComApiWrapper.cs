@@ -50,20 +50,24 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper.Implements
         {
             var res_changeIp = await proxyNo1ComApi.ChangeKeyIp(cancellationToken).ConfigureAwait(false);
             var res_status = await proxyNo1ComApi.KeyStatus(cancellationToken).ConfigureAwait(false);
-            DateTime? expired_at = res_status.Data.GetExpiredAt;
+            var data = res_status?.Data;
+            DateTime? expired_at = data?.GetExpiredAt;
             ProxyApiResponseWrapper result = new ProxyApiResponseWrapper()
             {
-                IsSuccess = res_changeIp.IsSuccess,
-                NextTime = DateTime.Now.AddSeconds(res_status.Data.ChangeIpInterval),
+                IsSuccess = res_changeIp?.IsSuccess == true && data?.Proxy is not null,
+                NextTime = DateTime.Now.AddSeconds(data?.ChangeIpInterval ?? 5),
                 ExpiredTime = expired_at == null ? DateTime.Now.AddHours(1) : expired_at.Value,
-                Message = res_changeIp.Message,
+                Message = res_changeIp?.Message,
             };
-            result.Proxy = new ProxyInfo()
+            if (result.IsSuccess)
             {
-                Address = res_status.Data.Proxy.Ip,
-                Port = res_status.Data.Proxy.HTTPIPv4,
-                ProxyType = ProxyType.Http,
-            };
+                result.Proxy = new ProxyInfo()
+                {
+                    Address = data!.Proxy.Ip,
+                    Port = data.Proxy.HTTPIPv4,
+                    ProxyType = ProxyType.Http,
+                };
+            }
             return result;
         }
 

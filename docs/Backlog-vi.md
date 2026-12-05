@@ -63,13 +63,6 @@
 - Vì sao: `ObjectDisposedException` ngẫu nhiên. Sửa: bỏ finalizer, cờ `ownsApi` chỉ dispose khi wrapper tự tạo.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] Wrapper proxy NRE khi nhà cung cấp trả lỗi không có `data`
-
-- Vấn đề: `TinProxyApiWrapper` đọc `res.Data.NextRequest` trước khi kiểm `Code`; `TmProxyApiWrapper` dùng `result?.data.next_request` (`?.` không che `data` null); `ProxyNo1ComApiWrapper` đọc `res_status.Data.Proxy.Ip` vô điều kiện và gán `Proxy` cả khi đổi IP thất bại. Response lỗi thường có `data: null` nên ném NRE thay vì trả `IsSuccess = false` để `ProxyWrapperManaged` chờ lượt sau.
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/TinProxyApiWrapper.cs:55`, `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/TmProxyApiWrapper.cs:55`, `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/ProxyNo1ComApiWrapper.cs:63`
-- Vì sao: `GetProxyAsync` ném ra ngoài thay vì retry. Sửa: kiểm `Data` null, trả `IsSuccess = false` với `NextTime` mặc định.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `ObcProxyApiWrapper.GetNewProxyAsync` bỏ qua kết quả `Reset` và trạng thái đang reset
 
 - Vấn đề: `ObcStatus` trả về từ `Reset` không được kiểm; ngay sau đó `ProxyList` lấy proxy và báo thành công dù cổng còn `Resetting == true` (modem đang quay số lại).

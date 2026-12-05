@@ -51,9 +51,9 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper.Implements
             var result = await tmProxyApi.GetNewProxy(Location).ConfigureAwait(false);
             ProxyApiResponseWrapper responseWrapper = new ProxyApiResponseWrapper()
             {
-                IsSuccess = result.code == 0,
-                NextTime = DateTime.Now.AddSeconds(result?.data.next_request ?? 5),
-                ExpiredTime = result?.data.ExpiredAt ?? DateTime.Now,
+                IsSuccess = result?.code == 0 && result.data is not null,
+                NextTime = DateTime.Now.AddSeconds(result?.data?.next_request ?? 5),
+                ExpiredTime = result?.data?.ExpiredAt ?? DateTime.Now,
                 Message = result?.message,
             };
             if (responseWrapper.IsSuccess)
