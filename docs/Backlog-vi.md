@@ -7,12 +7,12 @@
 - Vì sao: mất tiền/đơn treo, caller không có session để gọi `CancelWaitSmsAsync`. Sửa: thêm API huỷ đơn vào `TwoNdLineIoApi`, rồi bọc try/catch huỷ đơn (dùng `CancellationToken.None`) khi timeout/cancel/lỗi.
 - Ngày ghi: 2026-11-30
 
-### [Cao] `ProxyNo1ComUserApi.BuyKey`/`EditKey` luôn ném `RuntimeBinderException`
+### [Vừa] `ProxyNo1ComUserApi.BuyKey` bỏ qua tham số `ip_rotate`
 
-- Vấn đề: `dynamic data = new { }; data.token = ...` gán property vào kiểu ẩn danh rỗng (chỉ đọc, không có member) nên ném ngay ở dòng gán đầu tiên; hai hàm không bao giờ gửi được request. Thêm nữa `EditKey` đảo điều kiện: chỉ gán `authen` khi `userName` VÀ `passWord` đều rỗng.
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/ProxyNo1ComApi.cs:94`, `src/TqkLibrary.Http.Api.Proxy/Services/ProxyNo1ComApi.cs:133`, `src/TqkLibrary.Http.Api.Proxy/Services/ProxyNo1ComApi.cs:137`
-- Vì sao: API mua/sửa key hỏng hoàn toàn. Sửa: dùng `Dictionary<string, object>`/`JObject`, đổi điều kiện thành `!IsNullOrWhiteSpace(userName) && !IsNullOrWhiteSpace(passWord)`.
-- Ngày ghi: 2026-11-30
+- Vấn đề: tham số `ip_rotate` có trong chữ ký nhưng không được gửi lên API (không có trường nào trong body JSON).
+- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/ProxyNo1ComApi.cs:86`
+- Vì sao: caller tưởng bật xoay IP nhưng không có tác dụng. Cần tra tài liệu proxyno1 để biết tên trường rồi gửi kèm.
+- Ngày ghi: 2026-12-06
 
 ### [Vừa] API key gửi qua HTTP không mã hoá
 

@@ -91,13 +91,13 @@ namespace TqkLibrary.Http.Api.Proxy.Services
             if (string.IsNullOrWhiteSpace(location?.Location)) throw new ArgumentNullException(nameof(location));
             if (plan <= 0) throw new ArgumentException($"{nameof(plan)} need > 0");
 
-            dynamic data = new { };
-            data.token = ApiKey;
-            if (protocols == null) data.protocol = string.Join(";", DefaultProtocols);
-            else data.protocol = string.Join(";", protocols);
-            data.location = location?.Location;
-            data.plan = $"{plan}";
-            if (allowIp != null) data.allowip = $"{allowIp}";
+            Dictionary<string, object?> data = new Dictionary<string, object?>();
+            data["token"] = ApiKey;
+            if (protocols == null) data["protocol"] = string.Join(";", DefaultProtocols);
+            else data["protocol"] = string.Join(";", protocols);
+            data["location"] = location?.Location;
+            data["plan"] = $"{plan}";
+            if (allowIp != null) data["allowip"] = $"{allowIp}";
             return Build()
                .WithUrlPostJson(new UrlBuilder(EndPoint, "buy-key"), data)
                .ExecuteAsync<ProxyNo1ComResponse<ProxyNo1ComProxyInfo>>(cancellationToken);
@@ -130,15 +130,15 @@ namespace TqkLibrary.Http.Api.Proxy.Services
             }
 
 
-            dynamic data = new { };
-            data.token = ApiKey;
-            data.key = keyInfo.Key;
+            Dictionary<string, object?> data = new Dictionary<string, object?>();
+            data["token"] = ApiKey;
+            data["key"] = keyInfo.Key;
 
-            if (string.IsNullOrWhiteSpace(userName) && string.IsNullOrWhiteSpace(passWord))
+            if (!string.IsNullOrWhiteSpace(userName) && !string.IsNullOrWhiteSpace(passWord))
             {
-                data.authen = $"{userName}:{passWord}";
+                data["authen"] = $"{userName}:{passWord}";
             }
-            if (allowIp != null) data.allowip = allowIp.ToString();
+            if (allowIp != null) data["allowip"] = allowIp.ToString();
             return Build()
                .WithUrlPostJson(new UrlBuilder(EndPoint, "edit-key"), data)
                .ExecuteAsync<ProxyNo1ComResponse>(cancellationToken);
