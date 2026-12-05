@@ -48,7 +48,7 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper.Implements
         /// <exception cref="NotImplementedException"></exception>
         public async Task<IProxyApiResponseWrapper?> GetNewProxyAsync(CancellationToken cancellationToken)
         {
-            var result = await tmProxyApi.GetNewProxy(Location).ConfigureAwait(false);
+            var result = await tmProxyApi.GetNewProxy(Location, cancellationToken).ConfigureAwait(false);
             ProxyApiResponseWrapper responseWrapper = new ProxyApiResponseWrapper()
             {
                 IsSuccess = result?.code == 0 && result.data is not null,

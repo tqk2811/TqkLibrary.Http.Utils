@@ -77,13 +77,6 @@
 - Vì sao: rủi ro mất tiền. Đối chiếu tài liệu Tinsoft rồi sửa đường dẫn (vd `extendKey.php`).
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `TinsoftProxyApiWrapper`/`TmProxyApiWrapper` không truyền `cancellationToken`
-
-- Vấn đề: `ChangeProxy(Location)` và `GetNewProxy(Location)` bỏ token nhận từ `GetNewProxyAsync`; huỷ `ProxyWrapperManaged.GetProxyAsync` phải chờ request xong trong khi đang giữ `_asyncLock`.
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/TinsoftProxyApiWrapper.cs:53`, `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/TmProxyApiWrapper.cs:51`
-- Vì sao: huỷ chậm và chặn mọi caller khác. Sửa: truyền `cancellationToken`.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `DriveFileListOption(FileList)` làm mất query/resourcekey khi sang trang
 
 - Vấn đề: constructor phân trang chỉ chép `NextLink`/`NextPageToken`; `Query`, `FolderId`, `Resourcekey`, `MaxResults`... mất. Khi `NextLink` rỗng mà có `NextPageToken` thì `ListPublicFolderAsync` ném vì `Query` null; khi có `NextLink` thì header `x-goog-drive-resource-keys` không gửi nên trang 2 của folder cần resourcekey bị từ chối.

@@ -50,7 +50,7 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper.Implements
         /// <exception cref="NotImplementedException"></exception>
         public async Task<IProxyApiResponseWrapper?> GetNewProxyAsync(CancellationToken cancellationToken)
         {
-            var result = await tinsoftProxyApi.ChangeProxy(Location).ConfigureAwait(false);
+            var result = await tinsoftProxyApi.ChangeProxy(Location, cancellationToken).ConfigureAwait(false);
             if (!result.Success && result.Description?.Contains("expired") == true)
                 throw new InvalidOperationException(result.Description);
 
