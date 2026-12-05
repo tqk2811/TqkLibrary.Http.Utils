@@ -84,13 +84,6 @@
 - Vì sao: rò kết nối, có thể cạn connection tới drive.google.com. Sửa: dispose response trước `continue`.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `AzProxyApiWrapper.GetNewProxyAsync` gọi `getNewProxy` hai lần liên tiếp
-
-- Vấn đề: lần gọi hai chỉ để đọc thời gian chờ từ thông báo lỗi; nếu lần hai cũng thành công (gói cho đổi IP ngay) thì IP nhận ở lần một đã bị thay, wrapper trả proxy không còn dùng được. `proxy.IsSuccess` truy cập trước `proxy?.Message` (null-check sai thứ tự).
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/AzProxyApiWrapper.cs:62`
-- Vì sao: trả proxy chết, tốn lượt đổi IP. Sửa: dùng `getCurrentProxy` hoặc lấy proxy từ lần gọi hai khi nó thành công.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] Wrapper proxy NRE khi nhà cung cấp trả lỗi không có `data`
 
 - Vấn đề: `TinProxyApiWrapper` đọc `res.Data.NextRequest` trước khi kiểm `Code`; `TmProxyApiWrapper` dùng `result?.data.next_request` (`?.` không che `data` null); `ProxyNo1ComApiWrapper` đọc `res_status.Data.Proxy.Ip` vô điều kiện và gán `Proxy` cả khi đổi IP thất bại. Response lỗi thường có `data: null` nên ném NRE thay vì trả `IsSuccess = false` để `ProxyWrapperManaged` chờ lượt sau.

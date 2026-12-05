@@ -59,16 +59,19 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper.Implements
         public async Task<IProxyApiResponseWrapper?> GetNewProxyAsync(CancellationToken cancellationToken)
         {
             var proxy = await azProxyApi.GetNewProxy(Location, Provider, cancellationToken).ConfigureAwait(false)!;
+            // The second call only reads the wait time from the error message; if it also succeeds
+            // the IP from the first call has already been replaced, so use the newer one.
             var proxy2 = await azProxyApi.GetNewProxy(Location, Provider, cancellationToken).ConfigureAwait(false)!;
-            DateTime nextTime = DateTime.Now.Add(proxy2.NextTime.HasValue ? proxy2.NextTime.Value : TimeSpan.FromSeconds(10));
+            if (proxy2?.IsSuccess == true) proxy = proxy2;
+            DateTime nextTime = DateTime.Now.Add(proxy2?.NextTime ?? TimeSpan.FromSeconds(10));
             ProxyApiResponseWrapper proxyApiResponseWrapper = new ProxyApiResponseWrapper()
             {
-                IsSuccess = proxy.IsSuccess,
+                IsSuccess = proxy?.IsSuccess == true,
                 NextTime = nextTime,
                 ExpiredTime = nextTime.AddMinutes(20),
                 Message = proxy?.Message,
             };
-            if (proxy!.IsSuccess && !string.IsNullOrWhiteSpace(proxy!.Data?.Proxy))
+            if (proxy?.IsSuccess == true && !string.IsNullOrWhiteSpace(proxy!.Data?.Proxy))
             {
                 ProxyInfo? proxyInfo = ProxyInfo.ParseHttpProxy(proxy!.Data?.Proxy);
                 proxyApiResponseWrapper.Proxy = proxyInfo;
