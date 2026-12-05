@@ -96,7 +96,7 @@ namespace TqkLibrary.Http.Api.Phone.Wrapper.Implements
             var res = await fiveSimNetApi.CheckOrder(fiveSimNetNumber, cancellationToken).ConfigureAwait(false);
             return new FiveSimNetWrapperSmsResult(
                 res.Status != FiveSimNetOrderStatuses.PENDING && res.Status != FiveSimNetOrderStatuses.FINISHED,
-                res.Sms.Select(x => new FiveSimNetWrapperSms(x)));
+                (res.Sms ?? Enumerable.Empty<FiveSimNetSms>()).Select(x => new FiveSimNetWrapperSms(x)));
         }
     }
     internal class FiveSimNetWrapperSmsResult : List<FiveSimNetWrapperSms>, IPhoneWrapperSmsResult<FiveSimNetWrapperSms>

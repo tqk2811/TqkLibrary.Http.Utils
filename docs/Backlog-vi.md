@@ -77,13 +77,6 @@
 - Vì sao: `ObjectDisposedException` ngẫu nhiên. Sửa: bỏ finalizer, cờ `ownsApi` chỉ dispose khi wrapper tự tạo.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `FiveSimNetWrapperSession.GetSmsAsync` NRE khi `Sms` null
-
-- Vấn đề: `res.Sms.Select(...)` không kiểm null; 5sim có thể trả `sms: null` khi chưa có tin.
-- Vị trí: `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/FiveSimNetWrapper.cs:94`
-- Vì sao: poll SMS ném NRE. Sửa: `res.Sms ?? Enumerable.Empty<>()`.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `GoogleDriveApiNonLogin.DownloadFileAsync` không dispose `HttpResponseMessage` khi lặp
 
 - Vấn đề: response `ResponseHeadersRead` ở các vòng trang HTML (xác nhận virus scan) không được dispose trước khi gửi lại, giữ kết nối trong pool.
