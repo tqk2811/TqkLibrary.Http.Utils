@@ -84,13 +84,6 @@
 - Vì sao: rò kết nối, có thể cạn connection tới drive.google.com. Sửa: dispose response trước `continue`.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `ZingproxyComApiWrapper` nhánh chỉ có SOCKS5 đọc `PortHttp.Value`
-
-- Vấn đề: nhánh dự phòng cuối (`PortSocks5` có giá trị, `PortHttp` null) lại dùng `PortHttp.Value` và `ProxyType.Http` (copy-paste), nên ném `InvalidOperationException` (Nullable không có giá trị) đúng trong trường hợp nhánh này tồn tại để xử lý.
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Wrapper/Implements/ZingproxyComApiWrapper.cs:105`
-- Vì sao: proxy chỉ có SOCKS5 khi `ProxyType = Http` làm `GetProxyAsync` ném. Sửa: `PortSocks5.Value` và `ProxyType.Socks5`.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `AzProxyResponse.IsSuccess`/`NextTime` dùng `Contains` ngược chiều
 
 - Vấn đề: `"success".Contains(Status)` kiểm Status là chuỗi con của hằng: `Status == ""`/`"s"` bị coi là thành công, `Status == null` ném `ArgumentNullException` (JSON lỗi thiếu `status`). Cùng lỗi với `"error".Contains(Status)`.

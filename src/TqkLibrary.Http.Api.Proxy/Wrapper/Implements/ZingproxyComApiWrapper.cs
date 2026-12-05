@@ -107,8 +107,8 @@ namespace TqkLibrary.Http.Api.Proxy.Wrapper.Implements
                     result.Proxy = new ProxyInfo()
                     {
                         Address = proxyFullInfo.Ip,
-                        Port = proxyFullInfo.PortHttp.Value,
-                        ProxyType = ProxyType.Http,
+                        Port = proxyFullInfo.PortSocks5.Value,
+                        ProxyType = ProxyType.Socks5,
                         UserName = proxyFullInfo.Username,
                         Password = proxyFullInfo.Password,
                     };
