@@ -5,6 +5,10 @@
 	</PropertyGroup>
 	
 	<ItemGroup>
+		<InternalsVisibleTo Include="TestProject" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\TqkLibrary.Http.Api\TqkLibrary.Http.Api.csproj" />
 	</ItemGroup>
 

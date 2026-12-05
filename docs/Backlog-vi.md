@@ -1,12 +1,5 @@
 # Backlog TqkLibrary.Http.Utils
 
-### [Cao] `TTSResponse.Download` gửi lại cùng một `HttpRequestMessage` trong vòng lặp
-
-- Vấn đề: `httpRequestMessage` tạo một lần ngoài `while`, mỗi vòng gọi `SendAsync` lại với chính nó; lần poll thứ hai (khi file TTS chưa sẵn sàng) ném `InvalidOperationException` "request message was already sent".
-- Vị trí: `src/TqkLibrary.Http.Api.Other/Others/FptAi/DataClass/TTSResponse.cs:24`
-- Vì sao: crash trong luồng thường (FPT trả 404 vài giây đầu). Sửa: tạo `HttpRequestMessage` mới trong mỗi vòng; nhân tiện link `timeout` CTS với `cancellationToken`.
-- Ngày ghi: 2026-11-30
-
 ### [Cao] `TwoCaptchaResponse.CheckState` dùng `Contains` ngược chiều
 
 - Vấn đề: `"CAPCHA_NOT_READY".Contains(Request)` kiểm Request có là chuỗi con của hằng: `Request` rỗng/"CAPCHA"/"NOT" bị coi là NotReady (poll mãi), `Request == null` ném `ArgumentNullException`.
