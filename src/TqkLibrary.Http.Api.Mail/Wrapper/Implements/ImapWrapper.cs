@@ -151,7 +151,7 @@ namespace TqkLibrary.Http.Api.Mail.Wrapper.Implements
             {
                 var uids = await imapClient.Inbox.SearchAsync(imapWrapper.SearchQuery, cancellationToken).ConfigureAwait(false);
                 var results = new List<IMailWrapperEmail>();
-                foreach (var uid in uids.Take(imapWrapper.MaxMailTake))
+                foreach (var uid in uids.Reverse().Take(imapWrapper.MaxMailTake))
                 {
                     var message = await imapClient.Inbox.GetMessageAsync(uid, cancellationToken).ConfigureAwait(false);
                     results.Add(new IMapMail(message));

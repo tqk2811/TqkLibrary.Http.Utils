@@ -42,13 +42,6 @@
 - Vì sao: `UsingCount` âm làm điều kiện `UsingCount == 0` sai, proxy bị đổi khi vẫn có người dùng. Sửa: wrapper chụp proxy lúc tạo, cờ disposed chống trừ hai lần, đếm theo thế hệ proxy thay vì reset về 0, nhánh re-use kiểm hạn.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `ImapSession.GetMailsAsync` lấy 20 thư CŨ NHẤT, bỏ sót thư mới
-
-- Vấn đề: `SearchAsync` trả UID tăng dần, `uids.Take(MaxMailTake)` lấy những thư đầu tiên (cũ nhất); hộp thư quá 20 thư thì thư mã OTP mới về không bao giờ được đọc.
-- Vị trí: `src/TqkLibrary.Http.Api.Mail/Wrapper/Implements/ImapWrapper.cs:154`
-- Vì sao: wrapper dùng để chờ mã xác minh sẽ báo không có thư. Dùng `uids.Reverse().Take(...)` hoặc `TakeLast`.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `IMapMail.FromAddress` trả tên hiển thị và ném khi `From` rỗng
 
 - Vấn đề: `mimeMessage.From?.First()?.Name` lấy `Name` (tên hiển thị, thường rỗng) thay vì địa chỉ email, và `First()` ném `InvalidOperationException` khi danh sách `From` rỗng (`From` không bao giờ null). `ReceivedTime` lấy `Date.DateTime` bỏ mất offset múi giờ.
