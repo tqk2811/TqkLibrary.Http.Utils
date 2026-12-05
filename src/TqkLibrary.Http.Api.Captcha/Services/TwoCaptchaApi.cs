@@ -61,7 +61,7 @@ namespace TqkLibrary.Http.Api.Captcha.Services
             while (true)
             {
                 await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
-                TwoCaptchaResponse twoCaptchaResponse = await GetResponseJson(id).ConfigureAwait(false);
+                TwoCaptchaResponse twoCaptchaResponse = await GetResponseJson(id, cancellationToken).ConfigureAwait(false);
                 switch (twoCaptchaResponse.CheckState())
                 {
                     case TwoCaptchaState.NotReady:
@@ -237,7 +237,7 @@ namespace TqkLibrary.Http.Api.Captcha.Services
             public TwoCaptchaState CheckState()
             {
                 if (Status == 1) return TwoCaptchaState.Success;
-                if ("CAPCHA_NOT_READY".Contains(Request)) return TwoCaptchaState.NotReady;
+                if (string.Equals(Request, "CAPCHA_NOT_READY", StringComparison.Ordinal)) return TwoCaptchaState.NotReady;
                 else return TwoCaptchaState.Error;
             }
         }

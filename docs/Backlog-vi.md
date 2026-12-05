@@ -1,12 +1,5 @@
 # Backlog TqkLibrary.Http.Utils
 
-### [Cao] `TwoCaptchaResponse.CheckState` dùng `Contains` ngược chiều
-
-- Vấn đề: `"CAPCHA_NOT_READY".Contains(Request)` kiểm Request có là chuỗi con của hằng: `Request` rỗng/"CAPCHA"/"NOT" bị coi là NotReady (poll mãi), `Request == null` ném `ArgumentNullException`.
-- Vị trí: `src/TqkLibrary.Http.Api.Captcha/Services/TwoCaptchaApi.cs:240`
-- Vì sao: `WaitResponseJsonCompleted` (`TwoCaptchaApi.cs:61`) là `while(true)` không giới hạn, `GetResponseJson(id)` lại không nhận `cancellationToken`; gặp lỗi kiểu trên là treo. Sửa: `string.Equals(Request, "CAPCHA_NOT_READY", Ordinal)` và truyền token.
-- Ngày ghi: 2026-11-30
-
 ### [Cao] `TwoNdLineIoWrapper.RentPhoneAsync` bỏ đơn đã mua khi hết giờ chờ số
 
 - Vấn đề: sau `PurchaseOTP`, nếu quá `WaitPhoneTimeout` thì ném `TimeoutException` mà không huỷ đơn; `cancellationToken` huỷ giữa chừng cũng vậy. Thêm nữa `check.Data.StatusOrder` truy cập trước khi kiểm `check.Data` null (NRE, đơn cũng mất).
