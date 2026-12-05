@@ -26,7 +26,7 @@ namespace TqkLibrary.Http.Api.Proxy.Services
         internal Proxyv4NetApi(string apiKey, string endPoint) : base(apiKey)
         {
             if (string.IsNullOrWhiteSpace(endPoint)) throw new ArgumentNullException(nameof(endPoint));
-            this.EndPoint = endPoint;
+            this.EndPoint = endPoint.TrimEnd('/');
             this._httpClient.BaseAddress = new Uri(endPoint);
         }
 

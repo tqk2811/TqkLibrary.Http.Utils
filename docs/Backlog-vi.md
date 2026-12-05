@@ -133,13 +133,6 @@
 - Vì sao: huỷ chậm, không có timeout mặc định. Sửa: truyền token, thêm tham số timeout.
 - Ngày ghi: 2026-11-30
 
-### [Thấp] `Proxyv4NetApi` ghép URL ra hai dấu `/`
-
-- Vấn đề: `EndPoint` mặc định `https://api.proxyv4.net/` cộng chuỗi `"/api/..."` thành `https://api.proxyv4.net//api/...`; phụ thuộc server chấp nhận `//`.
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/Proxyv4NetApi.cs:22`, `src/TqkLibrary.Http.Api.Proxy/Services/Proxyv4NetApi.cs:39`
-- Vì sao: Sửa: `new UrlBuilder(EndPoint, "api", "user-info")`.
-- Ngày ghi: 2026-11-30
-
 ### [Thấp] `OneDriveApiNonLogin.ListChildItemsV2` đặt tên tham số `%24top` đã mã hoá sẵn
 
 - Vấn đề: key `"%24top"`/`"%24expand"` đưa vào `NameValueCollection` của `ParseQueryString`; khi xuất chuỗi, `%` bị mã hoá thành `%25` nên server nhận tên `%24top` chứ không phải `$top` và bỏ qua (cần xác nhận cách `UrlBuilder.WithParams` encode).
