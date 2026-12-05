@@ -25,6 +25,7 @@ namespace TqkLibrary.Http.CloudStorage.OneDrive
         const string EndPoint = "https://api.onedrive.com/v1.0/drives/";
 
         readonly HttpClient _httpClient;
+        readonly bool _ownsHttpClient;
 
         /// <summary>
         /// 
@@ -54,6 +55,7 @@ namespace TqkLibrary.Http.CloudStorage.OneDrive
         /// <exception cref="ArgumentNullException"></exception>
         public OneDriveApiNonLogin(HttpMessageHandler httpMessageHandler, bool disposeHandler) : this(new HttpClient(httpMessageHandler, disposeHandler))
         {
+            _ownsHttpClient = true;
         }
         /// <summary>
         /// 
@@ -67,13 +69,6 @@ namespace TqkLibrary.Http.CloudStorage.OneDrive
         /// <summary>
         /// 
         /// </summary>
-        ~OneDriveApiNonLogin()
-        {
-            Dispose(false);
-        }
-        /// <summary>
-        /// 
-        /// </summary>
         public void Dispose()
         {
             Dispose(true);
@@ -81,7 +76,8 @@ namespace TqkLibrary.Http.CloudStorage.OneDrive
         }
         void Dispose(bool isDisposing)
         {
-
+            // Only dispose the HttpClient created by this instance, not one passed in by a derived class.
+            if (isDisposing && _ownsHttpClient) _httpClient.Dispose();
         }
 
         /// <summary>

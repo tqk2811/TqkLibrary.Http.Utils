@@ -112,13 +112,6 @@
 - Vì sao: Sửa: `ResponseHeadersRead`, dispose response khi lỗi.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `OneDriveApiNonLogin.Dispose` không dispose `HttpClient`
-
-- Vấn đề: `Dispose(bool)` rỗng nên `HttpClient` (và handler tạo trong constructor mặc định với `disposeHandler: true`) không bao giờ được giải phóng.
-- Vị trí: `src/TqkLibrary.Http.Api.CloudStorage.OneDrive/OneDriveApiNonLogin.cs:82`
-- Vì sao: rò socket/handler mỗi instance. Sửa: `if (isDisposing) _httpClient.Dispose();`, bỏ finalizer.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `DriveFileListOption(FileList)` làm mất query/resourcekey khi sang trang
 
 - Vấn đề: constructor phân trang chỉ chép `NextLink`/`NextPageToken`; `Query`, `FolderId`, `Resourcekey`, `MaxResults`... mất. Khi `NextLink` rỗng mà có `NextPageToken` thì `ListPublicFolderAsync` ném vì `Query` null; khi có `NextLink` thì header `x-goog-drive-resource-keys` không gửi nên trang 2 của folder cần resourcekey bị từ chối.
