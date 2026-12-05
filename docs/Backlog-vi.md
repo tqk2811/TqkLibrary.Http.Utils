@@ -2,9 +2,9 @@
 
 ### [Cao] `TwoNdLineIoWrapper.RentPhoneAsync` bỏ đơn đã mua khi hết giờ chờ số
 
-- Vấn đề: sau `PurchaseOTP`, nếu quá `WaitPhoneTimeout` thì ném `TimeoutException` mà không huỷ đơn; `cancellationToken` huỷ giữa chừng cũng vậy. Thêm nữa `check.Data.StatusOrder` truy cập trước khi kiểm `check.Data` null (NRE, đơn cũng mất).
-- Vị trí: `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/TwoNdLineIoWrapper.cs:73`, `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/TwoNdLineIoWrapper.cs:82`
-- Vì sao: mất tiền/đơn treo, caller không có session để gọi `CancelWaitSmsAsync`. Sửa: bọc try/catch huỷ đơn khi timeout/cancel/lỗi, kiểm `check.Data?.`.
+- Vấn đề: sau `PurchaseOTP`, nếu quá `WaitPhoneTimeout` thì ném `TimeoutException` mà không huỷ đơn; `cancellationToken` huỷ giữa chừng cũng vậy. `TwoNdLineIoApi` chưa có hàm huỷ đơn nào (cần tra tài liệu 2ndline.io để thêm endpoint huỷ, là API công khai mới), `TwoLineIoWrapperSession.CancelWaitSmsAsync` cũng chỉ trả `Task.CompletedTask`. (Phần NRE `check.Data` null đã sửa 2026-12-06.)
+- Vị trí: `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/TwoNdLineIoWrapper.cs:90`, `src/TqkLibrary.Http.Api.Phone/Wrapper/Implements/TwoNdLineIoWrapper.cs:128`, `src/TqkLibrary.Http.Api.Phone/TwoNdLineIoApi.cs:85`
+- Vì sao: mất tiền/đơn treo, caller không có session để gọi `CancelWaitSmsAsync`. Sửa: thêm API huỷ đơn vào `TwoNdLineIoApi`, rồi bọc try/catch huỷ đơn (dùng `CancellationToken.None`) khi timeout/cancel/lỗi.
 - Ngày ghi: 2026-11-30
 
 ### [Cao] `ProxyNo1ComUserApi.BuyKey`/`EditKey` luôn ném `RuntimeBinderException`

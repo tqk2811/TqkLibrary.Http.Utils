@@ -79,7 +79,10 @@ namespace TqkLibrary.Http.Api.Phone.Wrapper.Implements
                     await Task.Delay(1000, cancellationToken);
                     var check = await _twoLineIoApi.CheckOrder(res, cancellationToken).ConfigureAwait(false);
 
-                    if (res.Status != 1 || check.Status != 1 || check.Data.StatusOrder != TwoLineIoStatusOrder.Wait)
+                    if (res.Status != 1 || check.Status != 1)
+                        return new TwoLineIoWrapperSession(_twoLineIoApi, res, check);
+                    //Data null: order not ready yet, keep polling until timeout
+                    if (check.Data is not null && check.Data.StatusOrder != TwoLineIoStatusOrder.Wait)
                         return new TwoLineIoWrapperSession(_twoLineIoApi, res, check);
                     if (!string.IsNullOrWhiteSpace(check.Data?.Phone))
                         return new TwoLineIoWrapperSession(_twoLineIoApi, res, check);
@@ -118,7 +121,7 @@ namespace TqkLibrary.Http.Api.Phone.Wrapper.Implements
             }
         }
 
-        public bool IsSuccess => twoLineIoOrderData.Data.StatusOrder == TwoLineIoStatusOrder.Wait;// twoLineIoOrderData?.Status == 1 && twoLineIoPurchaseOtpResponse?.Status == 1;
+        public bool IsSuccess => twoLineIoOrderData?.Data?.StatusOrder ==TwoLineIoStatusOrder.Wait;// twoLineIoOrderData?.Status == 1 && twoLineIoPurchaseOtpResponse?.Status == 1;
 
         public string? Message => twoLineIoOrderData?.Message;
 
