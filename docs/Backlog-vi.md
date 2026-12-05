@@ -84,13 +84,6 @@
 - Vì sao: rò kết nối, có thể cạn connection tới drive.google.com. Sửa: dispose response trước `continue`.
 - Ngày ghi: 2026-11-30
 
-### [Vừa] `AzProxyResponse.IsSuccess`/`NextTime` dùng `Contains` ngược chiều
-
-- Vấn đề: `"success".Contains(Status)` kiểm Status là chuỗi con của hằng: `Status == ""`/`"s"` bị coi là thành công, `Status == null` ném `ArgumentNullException` (JSON lỗi thiếu `status`). Cùng lỗi với `"error".Contains(Status)`.
-- Vị trí: `src/TqkLibrary.Http.Api.Proxy/Services/AzProxyApi.cs:100`, `src/TqkLibrary.Http.Api.Proxy/Services/AzProxyApi.cs:110`
-- Vì sao: cùng mẫu lỗi `TwoCaptchaResponse.CheckState`. Sửa: `string.Equals(Status, "success", StringComparison.OrdinalIgnoreCase)`.
-- Ngày ghi: 2026-11-30
-
 ### [Vừa] `AzProxyApiWrapper.GetNewProxyAsync` gọi `getNewProxy` hai lần liên tiếp
 
 - Vấn đề: lần gọi hai chỉ để đọc thời gian chờ từ thông báo lỗi; nếu lần hai cũng thành công (gói cho đổi IP ngay) thì IP nhận ở lần một đã bị thay, wrapper trả proxy không còn dùng được. `proxy.IsSuccess` truy cập trước `proxy?.Message` (null-check sai thứ tự).

@@ -97,7 +97,7 @@ namespace TqkLibrary.Http.Api.Proxy.Services
             {
                 get
                 {
-                    if ("error".Contains(Status) && !string.IsNullOrWhiteSpace(Message))
+                    if (string.Equals(Status, "error", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(Message))
                     {
                         Match match = Regex.Match(Message, @"\d+");
                         if (match.Success) return TimeSpan.FromSeconds(int.Parse(match.Value));
@@ -107,7 +107,7 @@ namespace TqkLibrary.Http.Api.Proxy.Services
             }
 
             [JsonIgnore]
-            public bool IsSuccess => "success".Contains(Status);
+            public bool IsSuccess => string.Equals(Status, "success", StringComparison.OrdinalIgnoreCase);
         }
         public class AzProxyData
         {
